@@ -1,0 +1,1830 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formasi Lokal — Pencarian & Analisis Formasi CASN</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f5ef;
+  --surface: #ffffff;
+  --surface-2: #edf1ea;
+  --ink: #16261d;
+  --muted: #526358;
+  --line: #cfd9cf;
+  --accent: #1b4d37;
+  --accent-2: #246347;
+  --accent-ink: #ffffff;
+  --soft-green: #e3efe6;
+  --soft-amber: #fdf2d6;
+  --amber-ink: #7d5307;
+  --soft-red: #fbe6e6;
+  --red-ink: #992626;
+  --soft-blue: #e4eef9;
+  --blue-ink: #1e4b7a;
+  --radius: 14px;
+  --shadow: 0 2px 10px rgba(20, 40, 28, .05);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111814;
+  --surface: #1a241e;
+  --surface-2: #233028;
+  --ink: #e8efe9;
+  --muted: #9fb2a5;
+  --line: #2e3e34;
+  --accent: #3d9970;
+  --accent-2: #4cb586;
+  --accent-ink: #0a140f;
+  --soft-green: #1e382b;
+  --soft-amber: #3a2d14;
+  --amber-ink: #f3c86a;
+  --soft-red: #3c1f20;
+  --red-ink: #f29b9b;
+  --soft-blue: #1a2d40;
+  --blue-ink: #8ec1f5;
+  --shadow: 0 2px 12px rgba(0, 0, 0, .3);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.48; }
+button, input, select { font: inherit; color: inherit; }
+button, .button { border: 1px solid var(--line); background: var(--surface); color: var(--accent); border-radius: 10px; padding: 9px 13px; cursor: pointer; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+button:hover, .button:hover { border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.primary:hover { background: var(--accent-2); }
+.ghost { background: transparent; }
+.sm { padding: 6px 10px; font-size: .86rem; border-radius: 8px; }
+input, select { width: 100%; min-width: 0; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; background: var(--surface); }
+:focus-visible { outline: 3px solid #5881ac; outline-offset: 2px; }
+[hidden] { display: none !important; }
+
+/* Header & Nav */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); }
+.topbar-in { max-width: 1120px; margin: auto; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; font-size: 1rem; flex: none; }
+.brand h1 { margin: 0; font-size: 1.08rem; letter-spacing: -.02em; }
+.brand small { display: block; color: var(--muted); font-size: .78rem; }
+.nav { display: flex; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; scrollbar-width: none; }
+.nav::-webkit-scrollbar { display: none; }
+.nav-btn { border: 1px solid transparent; background: transparent; color: var(--muted); padding: 7px 11px; border-radius: 999px; font-size: .88rem; white-space: nowrap; }
+.nav-btn.active { background: var(--accent); color: var(--accent-ink); }
+.badge { background: var(--surface-2); color: var(--ink); border-radius: 999px; padding: 1px 7px; font-size: .76rem; font-weight: 700; }
+.nav-btn.active .badge { background: rgba(255,255,255,.22); color: var(--accent-ink); }
+
+/* Main Layout */
+main { max-width: 1120px; margin: auto; padding: 14px 14px 88px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.panel h2 { margin: 0 0 10px; font-size: 1.12rem; }
+.panel h3 { margin: 0 0 8px; font-size: 1rem; }
+.muted { color: var(--muted); }
+.error { color: var(--red-ink); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr)); gap: 10px; }
+.field { display: grid; gap: 5px; font-size: .86rem; font-weight: 600; }
+.check { display: inline-flex; align-items: center; gap: 8px; font-size: .9rem; cursor: pointer; }
+.check input { width: auto; margin: 0; }
+.file-label { position: relative; overflow: hidden; }
+.file-label input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* Pills & Tags */
+.pills-group { display: grid; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.pills-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.pills-label { font-size: .8rem; font-weight: 700; color: var(--muted); min-width: 78px; flex: none; }
+.pill { border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); border-radius: 999px; padding: 5px 11px; font-size: .82rem; font-weight: 600; white-space: nowrap; }
+.pill.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+.tag { padding: 3px 9px; border-radius: 6px; font-size: .8rem; font-weight: 600; background: var(--surface-2); color: var(--ink); }
+.tag.green { background: var(--soft-green); color: var(--accent); }
+.tag.amber { background: var(--soft-amber); color: var(--amber-ink); }
+.tag.red { background: var(--soft-red); color: var(--red-ink); }
+.tag.blue { background: var(--soft-blue); color: var(--blue-ink); }
+
+/* Result Cards */
+.card { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: var(--radius); padding: 15px; margin-bottom: 12px; box-shadow: var(--shadow); }
+.card.spec-mid { border-left-color: #c88a1e; }
+.card.spec-wide { border-left-color: #6b7b72; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.card-title { margin: 0; font-size: 1.05rem; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; padding: 10px; background: var(--surface-2); border-radius: 10px; font-size: .86rem; }
+.metric b { display: block; font-size: .95rem; }
+.metric small { color: var(--muted); display: block; }
+.qual-preview { font-size: .86rem; color: var(--muted); margin: 6px 0 10px; }
+
+/* Table */
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { background: var(--surface-2); font-weight: 700; white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+
+/* Comparison */
+.cmp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.cmp-table th { width: 165px; }
+.diff-row { background: rgba(61, 153, 112, .08); }
+
+/* Progress & Checklist */
+.progress-bar { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--line); }
+.progress-fill { height: 100%; background: var(--accent); transition: width .2s ease; }
+.chk-item { display: flex; align-items: flex-start; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+.chk-item:last-child { border-bottom: none; }
+.chk-item input { width: auto; margin-top: 3px; }
+.chk-item.done span { text-decoration: line-through; color: var(--muted); }
+
+/* Stats Bars */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px; }
+.kpi small { color: var(--muted); display: block; font-size: .8rem; }
+.kpi strong { font-size: 1.3rem; display: block; margin-top: 4px; }
+.bar-row { display: grid; gap: 4px; margin-bottom: 9px; font-size: .86rem; }
+.bar-track { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+
+/* Floating Dock & Modals */
+.dock { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); width: min(94vw, 760px); background: var(--ink); color: var(--surface); border-radius: 14px; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.28); z-index: 30; }
+.dock button { background: var(--surface); color: var(--ink); border: none; }
+.dock .primary { background: var(--accent-2); color: #fff; }
+.modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 14px; z-index: 40; }
+.modal { background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; width: min(100%, 760px); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 12px 32px rgba(0,0,0,.35); }
+.modal-head { padding: 14px 16px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.modal-body { padding: 16px; overflow-y: auto; }
+.modal-foot { padding: 12px 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.req-list { margin: 6px 0 0; padding-left: 18px; }
+.req-list li { margin-bottom: 6px; font-size: .88rem; overflow-wrap: anywhere; }
+/* Searchable Dropdown */
+.dd { position: relative; width: 100%; }
+.dd-btn { width: 100%; justify-content: space-between; text-align: left; font-weight: 500; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; }
+.dd-btn-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-btn-text.placeholder { color: var(--muted); font-weight: 400; }
+.dd-caret { flex: none; color: var(--muted); font-size: .78rem; }
+.dd-menu { position: absolute; top: calc(100% + 4px); left: 0; width: 100%; min-width: min(88vw, 340px); max-width: min(92vw, 440px); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 10px 28px rgba(0,0,0,.18); z-index: 35; overflow: hidden; }
+.dd-head { padding: 8px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; background: var(--surface); }
+.dd-list { max-height: 250px; overflow-y: auto; padding: 4px; }
+.dd-group { font-size: .74rem; font-weight: 700; color: var(--muted); padding: 6px 8px 3px; text-transform: uppercase; letter-spacing: .03em; }
+.dd-opt { width: 100%; border: none; background: transparent; color: var(--ink); border-radius: 8px; padding: 7px 9px; text-align: left; justify-content: space-between; font-weight: 500; font-size: .86rem; }
+.dd-opt:hover { background: var(--surface-2); border: none; }
+.dd-opt.selected { background: var(--soft-green); color: var(--accent); font-weight: 700; }
+.dd-opt-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.dd-opt-left span { overflow: hidden; text-overflow: ellipsis; }
+.dd-opt input[type="checkbox"] { width: auto; flex: none; pointer-events: none; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <div class="brand-mark">FL</div>
+      <div>
+        <h1>Formasi Lokal</h1>
+        <small>Semua fitur gratis &amp; terbuka · Offline</small>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Navigasi utama">
+      <button class="nav-btn active" data-tab="cari" type="button">Cari Formasi</button>
+      <button class="nav-btn" data-tab="bandingkan" type="button">Bandingkan <span id="nav-cmp-badge" class="badge">0</span></button>
+      <button class="nav-btn" data-tab="analisis" type="button">Analisis</button>
+      <button class="nav-btn" data-tab="incaran" type="button">Incaran &amp; Berkas <span id="nav-fav-badge" class="badge">0</span></button>
+      <button class="nav-btn" data-tab="statistik" type="button">Statistik</button>
+    </nav>
+    <button id="theme-btn" class="sm" type="button" aria-label="Ganti tema">Tema Gelap</button>
+  </div>
+</header>
+
+<main>
+  <section class="panel" aria-labelledby="data-title">
+    <div class="between">
+      <div>
+        <h2 id="data-title" style="margin-bottom:4px">Data Formasi CPNS 2026</h2>
+        <p id="status" class="muted" role="status" style="margin:0">Memuat data bawaan...</p>
+      </div>
+      <div class="row">
+        <label class="button sm file-label">Ganti Data (CSV)<input id="csv" type="file" accept=".csv,text/csv" aria-label="Ganti Data CSV"></label>
+        <button id="clear" class="sm" type="button" hidden>Kembali ke Data Bawaan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 1: CARI FORMASI -->
+  <section id="tab-cari">
+    <div class="panel">
+      <div class="between" style="margin-bottom:10px">
+        <h2 style="margin:0">Kriteria Pencarian</h2>
+        <div class="row">
+          <button id="toggle-advanced" class="sm" type="button">Filter Lanjutan</button>
+          <button id="reset-filters" class="sm ghost" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="grid">
+        <div class="field">Jurusan di ijazah
+          <div id="dd-education" class="dd"></div>
+        </div>
+        <div class="field">Wilayah penempatan (pilih dari daftar)
+          <div id="dd-region" class="dd"></div>
+        </div>
+        <div class="field">Lokasi prioritas (naikkan urutan)
+          <div id="dd-preferred" class="dd"></div>
+        </div>
+        <label class="field">Cari jabatan, unit, atau instansi
+          <input id="query" placeholder="Mis. Arsiparis, Auditor, Kemenkes">
+        </label>
+      </div>
+
+      <div id="advanced-filters" class="grid" style="margin-top:10px" hidden>
+        <label class="field">Instansi
+          <select id="agency"><option value="all">Semua instansi</option></select>
+        </label>
+        <label class="field">Kategori / Jenis Formasi
+          <select id="category"><option value="all">Semua kategori</option></select>
+        </label>
+        <label class="field">Jalur Seleksi
+          <select id="track"><option value="all">Semua jalur</option><option value="cpns">CPNS</option><option value="pppk">PPPK</option></select>
+        </label>
+        <label class="field">Kelompok Jabatan
+          <select id="job"><option value="all">Guru dan non-guru</option><option value="guru">Guru saja</option><option value="lain">Non-guru saja</option></select>
+        </label>
+        <label class="field">Minimal Gaji Maksimum
+          <select id="min-salary">
+            <option value="0">Semua gaji</option>
+            <option value="5000000">≥ Rp 5 Juta</option>
+            <option value="6000000">≥ Rp 6 Juta</option>
+            <option value="8000000">≥ Rp 8 Juta</option>
+            <option value="10000000">≥ Rp 10 Juta</option>
+          </select>
+        </label>
+        <label class="field">Usia Pelamar (tahun)
+          <input id="age" type="number" min="15" max="75" inputmode="numeric" placeholder="Mis. 25">
+        </label>
+      </div>
+
+      <div class="pills-group">
+        <div class="pills-row" id="pills-jenjang">
+          <span class="pills-label">Jenjang:</span>
+        </div>
+        <div class="pills-row" id="pills-quick">
+          <span class="pills-label">Mode Cepat:</span>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <label class="check"><input id="unknown" type="checkbox" checked> Sertakan penempatan nasional / perlu dicek</label>
+        <label class="check"><input id="favorites-only" type="checkbox"> Favorit saja</label>
+      </div>
+    </div>
+
+    <div class="between" style="margin:12px 2px">
+      <div>
+        <strong id="count" aria-live="polite">0 formasi</strong>
+        <small id="count-sub" class="muted" style="margin-left:6px"></small>
+      </div>
+      <div class="row">
+        <select id="sort-by" class="sm" style="width:auto" aria-label="Urutkan hasil">
+          <option value="default">Urut: Lokasi &amp; Prioritas</option>
+          <option value="structural">Urut: Indeks Keterbukaan Tertinggi</option>
+          <option value="quota">Urut: Kuota Terbanyak</option>
+          <option value="salary">Urut: Gaji Tertinggi</option>
+          <option value="fewest-majors">Urut: Saingan Jurusan Tersedikit</option>
+        </select>
+        <button id="view-card" class="sm primary" type="button">Kartu</button>
+        <button id="view-table" class="sm" type="button">Tabel</button>
+        <button id="export-filtered" class="sm" type="button">Unduh CSV Hasil</button>
+      </div>
+    </div>
+
+    <div id="results"></div>
+    <div id="table-container" class="table-wrap" hidden></div>
+    <div class="row" style="justify-content:center; margin-top:12px">
+      <button id="more" type="button" hidden>Tampilkan lebih banyak</button>
+    </div>
+  </section>
+
+  <!-- TAB 2: BANDINGKAN -->
+  <section id="tab-bandingkan" hidden>
+    <div class="panel">
+      <div class="between">
+        <div>
+          <h2>Perbandingan Formasi (Maks. 3)</h2>
+          <p class="muted" style="margin:0">Bandingkan gaji, kuota, kejelasan penempatan, saingan jurusan, dan syarat secara berdampingan.</p>
+        </div>
+        <div class="row">
+          <label class="check"><input id="diff-only" type="checkbox"> Hanya tampilkan perbedaan</label>
+          <button id="reset-comparison" class="sm" type="button">Kosongkan</button>
+        </div>
+      </div>
+    </div>
+    <div id="comparison-summary" class="panel" hidden></div>
+    <div id="comparison-body" class="panel"></div>
+  </section>
+
+  <!-- TAB 3: ANALISIS PERSONAL -->
+  <section id="tab-analisis" hidden>
+    <div class="panel">
+      <h2>Analisis Kecocokan Personal (Anti-TMS)</h2>
+      <p class="muted">Menyaring formasi yang benar-benar memenuhi syarat administratif dasar Anda dari data CSV, lalu mengurutkannya sesuai fokus prioritas — 100% gratis dan offline.</p>
+      <div class="grid">
+        <div class="field">Jurusan / Ijazah Anda
+          <div id="dd-an-edu" class="dd"></div>
+        </div>
+        <label class="field">Usia Saat Ini (tahun)
+          <input id="an-age" type="number" min="15" max="75" placeholder="Mis. 25">
+        </label>
+        <div class="field">Wilayah / Domisili Target
+          <div id="dd-an-region" class="dd"></div>
+        </div>
+        <label class="field">Kategori Formasi
+          <select id="an-cat"><option value="all">Semua kategori</option></select>
+        </label>
+        <label class="field">Target Gaji Maksimal Minimal
+          <select id="an-sal">
+            <option value="0">Bebas</option>
+            <option value="5000000">≥ Rp 5 Juta</option>
+            <option value="6000000">≥ Rp 6 Juta</option>
+            <option value="8000000">≥ Rp 8 Juta</option>
+            <option value="10000000">≥ Rp 10 Juta</option>
+          </select>
+        </label>
+        <label class="field">Fokus Prioritas
+          <select id="an-focus">
+            <option value="balanced">Seimbang (Lokasi, Gaji, Keterbukaan)</option>
+            <option value="salary-loc">Fokus Gaji &amp; Lokasi Jelas</option>
+            <option value="open-spec">Kuota Besar &amp; Sedikit Jurusan Saingan</option>
+          </select>
+        </label>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <label class="check"><input id="an-has-toefl" type="checkbox"> Punya sertifikat TOEFL / IELTS</label>
+        <label class="check"><input id="an-has-str" type="checkbox"> Punya STR aktif</label>
+        <label class="check"><input id="an-married" type="checkbox"> Sudah menikah</label>
+        <label class="check"><input id="an-colorblind" type="checkbox"> Mengalami buta warna</label>
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button id="run-analysis" class="primary" type="button">Jalankan Analisis Kecocokan</button>
+      </div>
+    </div>
+    <div id="analysis-output"></div>
+  </section>
+
+  <!-- TAB 4: INCARAN & BERKAS -->
+  <section id="tab-incaran" hidden>
+    <div class="panel">
+      <div class="between">
+        <h2>Incaran &amp; Checklist Berkas</h2>
+        <div class="row">
+          <button id="subtab-fav" class="sm primary" type="button">Formasi Incaran</button>
+          <button id="subtab-chk" class="sm" type="button">Checklist Berkas</button>
+        </div>
+      </div>
+    </div>
+    <div id="incaran-fav-list"></div>
+    <div id="incaran-chk-panel" hidden></div>
+  </section>
+
+  <!-- TAB 5: STATISTIK -->
+  <section id="tab-statistik" hidden>
+    <div class="panel">
+      <div class="between">
+        <div>
+          <h2>Statistik Data Formasi</h2>
+          <p class="muted" style="margin:0">Ringkasan seluruh data CSV yang diimpor atau khusus jurusan yang sedang Anda ketik di filter.</p>
+        </div>
+        <div class="row">
+          <button id="stat-all" class="sm primary" type="button">Semua Data CSV</button>
+          <button id="stat-edu" class="sm" type="button">Khusus Jurusan Filter</button>
+        </div>
+      </div>
+    </div>
+    <div id="stats-content"></div>
+  </section>
+</main>
+
+<div id="cmp-dock" class="dock" hidden>
+  <span id="cmp-dock-text">0 formasi dipilih untuk dibandingkan</span>
+  <div class="row">
+    <button id="dock-clear" class="sm" type="button">Reset</button>
+    <button id="dock-open" class="sm primary" type="button">Buka Perbandingan →</button>
+  </div>
+</div>
+
+<!-- MODAL DETAIL -->
+<div id="detail-modal" class="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-head">
+      <h3 id="detail-title" style="margin:0">Detail Formasi</h3>
+      <button id="close-detail" class="sm" type="button">Tutup</button>
+    </div>
+    <div id="detail-body" class="modal-body"></div>
+    <div id="detail-foot" class="modal-foot"></div>
+  </div>
+</div>
+
+<script>performance.mark("formasi-bundle-start");</script>
+<script src="formasi_data.js"></script>
+<script>
+"use strict";
+performance.mark("formasi-bundle-end");
+performance.measure("formasi-bundle", "formasi-bundle-start", "formasi-bundle-end");
+const $ = id => document.getElementById(id);
+const norm = v => String(v ?? "").normalize("NFKC").toLowerCase().trim();
+const headerKey = v => norm(v).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+const portal = "https://sscasn.bkn.go.id/daftar-formasi/";
+
+const PROVINCE_CATALOG = [
+  ["Aceh", /\b(?:aceh|banda aceh|sabang|lhokseumawe|langsa|subulussalam|meulaboh|aceh besar|pidie|bireuen)\b/i],
+  ["Sumatera Utara", /\b(?:sumatera utara|sumut|medan|binjai|deli serdang|pematangsiantar|tebing tinggi|tanjungbalai|sibolga|padangsidimpuan|gunungsitoli|labuhanbatu|asahan|langkat|karo|simalungun|nias|tapanuli)\b/i],
+  ["Sumatera Barat", /\b(?:sumatera barat|sumbar|padang|bukittinggi|payakumbuh|pariaman|solok|sawahlunto|padang panjang|agam|limapuluh kota|tanah datar|pasaman|pesisir selatan|andalas)\b/i],
+  ["Riau", /\b(?:riau|pekanbaru|dumai|bengkalis|kampar|siak|pelalawan|indragiri|rokan|kuantan singingi|meranti)\b/i],
+  ["Kepulauan Riau", /\b(?:kepulauan riau|kepri|tanjungpinang|batam|bintan|karimun|natuna|lingga|anambas)\b/i],
+  ["Jambi", /\b(?:jambi|sungai penuh|batanghari|bungo|kerinci|merangin|muaro jambi|sarolangun|tanjung jabung|tebo)\b/i],
+  ["Sumatera Selatan", /\b(?:sumatera selatan|sumsel|palembang|prabumulih|pagar alam|lubuklinggau|banyuasin|lahat|muara enim|musi|ogan|empat lawang)\b/i],
+  ["Bangka Belitung", /\b(?:bangka belitung|babel|pangkalpinang|pangkal pinang|bangka|belitung|sungailiat)\b/i],
+  ["Bengkulu", /\b(?:bengkulu|curup|rejang lebong|lebong|kepahiang|seluma|mukomuko|kaur)\b/i],
+  ["Lampung", /\b(?:lampung|bandar lampung|metro|lampung selatan|lampung tengah|lampung utara|lampung timur|lampung barat|pesawaran|pringsewu|tanggamus|tulang bawang|mesuji|way kanan|pesisir barat)\b/i],
+  ["DKI Jakarta", /\b(?:dki jakarta|jakarta|jakarta pusat|jakarta utara|jakarta barat|jakarta selatan|jakarta timur|kepulauan seribu|universitas indonesia)\b/i],
+  ["Banten", /\b(?:banten|serang|tangerang|tangerang selatan|cilegon|lebak|pandeglang|sultan ageng tirtayasa)\b/i],
+  ["Jawa Barat", /\b(?:jawa barat|jabar|bandung|bekasi|bogor|depok|cimahi|tasikmalaya|banjar|cirebon|sukabumi|garut|cianjur|karawang|purwakarta|subang|indramayu|majalengka|kuningan|sumedang|pangandaran|ciamis|institut pertanian bogor|padjadjaran)\b/i],
+  ["Jawa Tengah", /\b(?:jawa tengah|jateng|semarang|surakarta|solo|magelang|klaten|boyolali|sukoharjo|wonogiri|karanganyar|sragen|salatiga|purworejo|kebumen|banyumas|purwokerto|cilacap|purbalingga|banjarnegara|wonosobo|temanggung|kendal|batang|pekalongan|pemalang|tegal|brebes|demak|kudus|jepara|pati|rembang|blora|grobogan|ambarawa|diponegoro|sebelas maret|jenderal soedirman)\b/i],
+  ["DI Yogyakarta", /\b(?:yogyakarta|jogja|d\.?i\.?y|sleman|bantul|kulon\s*progo|gunung\s*kidul|gadjah mada)\b/i],
+  ["Jawa Timur", /\b(?:jawa timur|jatim|surabaya|malang|sidoarjo|gresik|mojokerto|pasuruan|probolinggo|kediri|blitar|tulungagung|trenggalek|nganjuk|madiun|magetan|ngawi|ponorogo|pacitan|bojonegoro|tuban|lamongan|jombang|banyuwangi|jember|lumajang|bondowoso|situbondo|bangkalan|sampang|pamekasan|sumenep|batu|lawang|airlangga|brawijaya)\b/i],
+  ["Bali", /\b(?:bali|denpasar|badung|gianyar|tabanan|buleleng|singaraja|klungkung|bangli|karangasem|jembrana|udayana|ngoerah)\b/i],
+  ["Nusa Tenggara Barat", /\b(?:nusa tenggara barat|ntb|mataram|bima|lombok|sumbawa|dompu)\b/i],
+  ["Nusa Tenggara Timur", /\b(?:nusa tenggara timur|ntt|kupang|flores|manggarai|sikka|ende|ngada|sumba|alor|belu|rote|lembata|komodo)\b/i],
+  ["Kalimantan Barat", /\b(?:kalimantan barat|kalbar|pontianak|singkawang|ketapang|sambas|sanggau|sintang|kapuas hulu|mempawah|kubu raya)\b/i],
+  ["Kalimantan Tengah", /\b(?:kalimantan tengah|kalteng|palangka raya|palangkaraya|kotawaringin|kapuas|barito|katingan|seruyan|lamandau|pulang pisau|murung raya)\b/i],
+  ["Kalimantan Selatan", /\b(?:kalimantan selatan|kalsel|banjarmasin|banjarbaru|banjar|barito kuala|tapin|hulu sungai|tanah laut|tanah bumbu|kotabaru|tabalong|balangan|lambung mangkurat)\b/i],
+  ["Kalimantan Timur", /\b(?:kalimantan timur|kaltim|samarinda|balikpapan|bontang|kutai|penajam paser utara|paser|berau|mahakam ulu|mulawarman)\b/i],
+  ["Kalimantan Utara", /\b(?:kalimantan utara|kaltara|tarakan|bulungan|malinau|nunukan|tana tidung)\b/i],
+  ["Sulawesi Utara", /\b(?:sulawesi utara|sulut|manado|bitung|tomohon|kotamobagu|minahasa|sangihe|talaud|bolaang mongondow|sam ratulangi)\b/i],
+  ["Gorontalo", /\b(?:gorontalo|boalemo|bone bolango|pohuwato)\b/i],
+  ["Sulawesi Tengah", /\b(?:sulawesi tengah|sulteng|palu|donggala|poso|banggai|tolitoli|buol|morowali|parigi moutong|sigi|tadulako|lore lindu)\b/i],
+  ["Sulawesi Barat", /\b(?:sulawesi barat|sulbar|mamuju|majene|polewali mandar|mamasa|pasangkayu)\b/i],
+  ["Sulawesi Selatan", /\b(?:sulawesi selatan|sulsel|makassar|parepare|palopo|gowa|maros|bone|bulukumba|sinjai|wajo|soppeng|pinrang|luwu|tana toraja|toraja utara|hasanuddin)\b/i],
+  ["Sulawesi Tenggara", /\b(?:sulawesi tenggara|sultra|kendari|baubau|konawe|kolaka|muna|buton|wakatobi|bombana|halu oleo)\b/i],
+  ["Maluku", /\b(?:maluku|ambon|tual|seram|buru|kepulauan aru|tanimbar|pattimura|leimena)\b/i],
+  ["Maluku Utara", /\b(?:maluku utara|malut|ternate|tidore|halmahera|morotai|sula|taliabu|khairun)\b/i],
+  ["Papua", /\b(?:papua|jayapura|biak|supiori|sarmi|keerom|yapen|waropen|mamberamo|cendrawasih)\b/i],
+  ["Papua Barat", /\b(?:papua barat|manokwari|fakfak|kaimana|teluk bintuni|teluk wondama)\b/i],
+  ["Papua Selatan", /\b(?:papua selatan|merauke|asmat|boven digoel|mappi)\b/i],
+  ["Papua Tengah", /\b(?:papua tengah|nabire|mimika|timika|paniai|dogiyai|deiyai|intan jaya|puncak)\b/i],
+  ["Papua Pegunungan", /\b(?:papua pegunungan|jayawijaya|wamena|yahukimo|tolikara|nduga|lanny jaya|pegubin)\b/i],
+  ["Papua Barat Daya", /\b(?:papua barat daya|sorong|raja ampat|maybrat|tambrauw)\b/i]
+];
+const PROVINCE_REGEX_BY_KEY = new Map(PROVINCE_CATALOG.map(([name, rx]) => [norm(name), rx]));
+
+const demoCsv = `id,instansi,nama_jabatan,nama_pendidikan,lokasi_formasi,jumlah,jenis_formasi,jenis_pengadaan,usia_min,usia_max,penghasilan_min,penghasilan_max,is_disabilitas,is_butuh_str,persyaratan
+contoh1,Kementerian Pendidikan Tinggi,Arsiparis Ahli Pertama,S-1 Pendidikan Biologi,Sleman | DIY,1,UMUM,CPNS,18,35,6360320.0,7700650.0,0,,"[{'nama':'Transkrip nilai asli beserta akreditasi BAN-PT'},{'nama':'Surat Lamaran bermeterai Rp 10.000'}]"
+contoh2,Badan Gizi Nasional,Pengadministrasi Perkantoran,SLTA sederajat,Semarang | Jawa Tengah,3,UMUM,CPNS,18,35,4500000.0,5500000.0,0,,"[{'nama':'Ijazah SLTA asli'},{'nama':'Surat Pernyataan Kesediaan Penempatan'}]"
+contoh3,Kementerian Agama,Guru Biologi Ahli Pertama,S-1 Pendidikan Biologi,Unit belum dirinci,2,UMUM,PPPK Guru,20,40,5200000.0,6400000.0,0,,"[{'nama':'Sertifikat Pendidik / PPG'}]"
+contoh4,Kementerian Kesehatan,Pranata Komputer Ahli Pertama,S-1 Sistem Informasi | S-1 Teknik Informatika,Surabaya | Jawa Timur,2,UMUM,CPNS,18,35,7500000.0,10500000.0,1,,"[{'nama':'Wajib melampirkan TOEFL minimal 450'}]"`;
+
+const educationLevel = /^(s\s*[-–]?\s*[123]|d\s*[-–]?\s*(?:iv|iii|ii|i|[1-4])|sarjana|slta|sma|smk|ma|profesi|spesialis)(?=$|\s|\/)/i;
+const anyProgram = /^semua\s+(?:jurusan|program studi|prodi)$/i;
+
+function educationParts(value) {
+  value = norm(value).replace(/\s+/g, " ");
+  const prefix = value.match(educationLevel)?.[0] || "";
+  const compact = prefix.replace(/[\s\-–]/g, "");
+  const level = ({ sarjana: "s1", d1: "di", d2: "dii", d3: "diii", d4: "div" })[compact] || compact;
+  return { level, program: value.slice(prefix.length).trim() };
+}
+
+function qualifications(value) {
+  if (!value) return [];
+  return value.split(/\s*(?:\||;|\n|,(?=\s*['"\[]?\s*(?:[sd]\s*[-–]?\s*[1-4iv]|slta|sma|smk|ma\b|sarjana|profesi|spesialis)))\s*/i)
+    .map(item => item.trim().replace(/^[\s\[\]'\"]+|[\s\[\]'\"]+$/g, ""))
+    .filter(Boolean);
+}
+
+function matchesEducation(entry, requested) {
+  if (!requested) return true;
+  const q = educationParts(requested), offer = educationParts(entry);
+  if (!q.level) return norm(entry) === norm(requested) || offer.program === q.program || norm(entry).includes(norm(requested));
+  const schoolLevels = ["sma", "slta", "smk", "ma"];
+  const genericSchool = schoolLevels.includes(q.level) && (
+    (offer.level === "slta" && !offer.program) ||
+    (["sma", "slta"].includes(offer.level) && /^(?:atau\s+|\/\s*)?(?:(?:sma|slta)\s+)?sederajat$/.test(offer.program))
+  );
+  return (offer.level === q.level || genericSchool)
+    && (!q.program || q.program === offer.program || anyProgram.test(offer.program));
+}
+
+function matchesJenjangPill(entry, pill) {
+  if (!pill || pill === "all") return true;
+  const offer = educationParts(entry);
+  if (pill === "slta") return ["slta", "sma", "smk", "ma"].includes(offer.level);
+  return offer.level === pill;
+}
+
+function matchesLocation(location, query) {
+  if (!query) return true;
+  const q = norm(query);
+  if (PROVINCE_REGEX_BY_KEY.has(q)) return PROVINCE_REGEX_BY_KEY.get(q).test(location);
+  if (q === "diy" || q === "jogja" || q === "daerah istimewa yogyakarta" || q === "yogyakarta") return PROVINCE_REGEX_BY_KEY.get("di yogyakarta").test(location);
+  if (q === "jateng") return PROVINCE_REGEX_BY_KEY.get("jawa tengah").test(location);
+  if (q === "jabar") return PROVINCE_REGEX_BY_KEY.get("jawa barat").test(location);
+  if (q === "jatim") return PROVINCE_REGEX_BY_KEY.get("jawa timur").test(location);
+  if (q === "jakarta" || q === "dki") return PROVINCE_REGEX_BY_KEY.get("dki jakarta").test(location);
+  if (q === "sumut") return PROVINCE_REGEX_BY_KEY.get("sumatera utara").test(location);
+  if (q === "sumbar") return PROVINCE_REGEX_BY_KEY.get("sumatera barat").test(location);
+  if (q === "sulsel") return PROVINCE_REGEX_BY_KEY.get("sulawesi selatan").test(location);
+  if (q === "kaltim") return PROVINCE_REGEX_BY_KEY.get("kalimantan timur").test(location);
+  return norm(location).includes(q);
+}
+
+function parseNumber(val) {
+  if (val === null || val === undefined) return null;
+  const s = String(val).trim();
+  if (!s) return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+}
+
+function stripTags(html) {
+  return String(html || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
+}
+
+function parseRequirementItems(raw) {
+  if (!raw) return [];
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("[") && trimmed.includes("'nama'")) {
+    const items = [];
+    const regex = /'nama'\s*:\s*(['"])((?:\\.|(?!\1).)*)\1/g;
+    let m;
+    while ((m = regex.exec(trimmed)) !== null) {
+      const txt = stripTags(m[2].replace(/\\'/g, "'").replace(/\\"/g, '"'));
+      if (txt) items.push(txt);
+    }
+    if (items.length) return items;
+  }
+  return trimmed.split(/\s*\|\s*|\r?\n/).map(stripTags).filter(Boolean);
+}
+
+function parseCsvFast(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const firstNl = text.indexOf("\n");
+  const firstLine = firstNl === -1 ? text : text.slice(0, firstNl);
+  const separator = [",", ";", "\t"].sort((a, b) => firstLine.split(b).length - firstLine.split(a).length)[0];
+  const sepCode = separator.charCodeAt(0);
+  const records = [];
+  let record = [], start = 0, quoted = false, useValue = false, value = "";
+  const len = text.length;
+
+  for (let i = 0; i < len; i++) {
+    const c = text.charCodeAt(i);
+    if (quoted) {
+      if (c === 34) { // '"'
+        if (i + 1 < len && text.charCodeAt(i + 1) === 34) {
+          if (!useValue) { value = text.slice(start, i); useValue = true; }
+          value += '"';
+          i++;
+          start = i + 1;
+        } else {
+          value = useValue ? value + text.slice(start, i) : text.slice(start, i);
+          useValue = true;
+          quoted = false;
+          start = i + 1;
+        }
+      }
+    } else {
+      if (c === 34 && i === start) {
+        quoted = true;
+        useValue = false;
+        value = "";
+        start = i + 1;
+      } else if (c === sepCode) {
+        const cell = useValue ? value : (start <= i ? text.slice(start, i) : "");
+        record.push(cell.trim());
+        useValue = false; value = ""; start = i + 1;
+      } else if (c === 10 || c === 13) {
+        const cell = useValue ? value : (start <= i ? text.slice(start, i) : "");
+        record.push(cell.trim());
+        if (record.some(Boolean)) records.push(record);
+        record = []; useValue = false; value = "";
+        if (c === 13 && i + 1 < len && text.charCodeAt(i + 1) === 10) i++;
+        start = i + 1;
+      }
+    }
+  }
+  if (quoted) throw new Error("Tanda kutip CSV belum ditutup.");
+  const tail = useValue ? value : text.slice(start);
+  record.push(tail.trim());
+  if (record.some(Boolean)) records.push(record);
+
+  const keys = (records.shift() || []).map(headerKey);
+  if (keys.length < 2 || !records.length) throw new Error("CSV harus memiliki judul kolom dan baris data.");
+  if (records.some(r => r.length !== keys.length)) throw new Error("Jumlah kolom CSV tidak konsisten.");
+  return { keys, records };
+}
+
+function loadRows(csv) {
+  const { keys, records } = parseCsvFast(csv);
+  const idxMap = new Map(keys.map((k, i) => [k, i]));
+  const col = (...names) => {
+    for (const n of names) if (idxMap.has(n)) return idxMap.get(n);
+    return -1;
+  };
+  const eduIdxs = keys.map((k, i) => (/pendidikan|kualifikasi|jurusan|prodi/.test(k) && !/lokasi|instansi|jobdesc|group_/.test(k)) ? i : -1).filter(i => i >= 0);
+  const fallbackEduIdxs = eduIdxs.length ? eduIdxs : keys.map((k, i) => (/pendidikan|kualifikasi|jurusan|prodi/.test(k) && !/lokasi|instansi|jobdesc/.test(k)) ? i : -1).filter(i => i >= 0);
+  const locIdxs = keys.map((k, i) => (/lokasi|penempatan|provinsi|unit|kabupaten|kota/.test(k) && !/ujian|tes|kode|_id$/.test(k)) ? i : -1).filter(i => i >= 0);
+  if (!fallbackEduIdxs.length || !locIdxs.length) throw new Error("Kolom pendidikan atau penempatan tidak ditemukan.");
+
+  const cJob = col("nama_jabatan", "jabatan_nama", "jabatan", "nama_formasi", "jabatan_nama_jabatan");
+  const cAgency = col("instansi", "nama_instansi", "instansi_nama", "instansi_nama_instansi");
+  const cCat = col("jenis_formasi", "jenis_formasi_nama", "kategori", "kategori_formasi");
+  const cQuota = col("jumlah", "kuota", "jumlah_kebutuhan", "kebutuhan", "formasi_jumlah");
+  const cTrack = col("jenis_pengadaan", "jenis_pengadaan_nama", "pengadaan", "jalur", "jenis_seleksi");
+  const cEvent = col("event_id", "id_event", "nama_event");
+  const cId = col("formasi_id", "id_formasi", "id");
+  const cAgeMin = col("usia_min", "umur_min");
+  const cAgeMax = col("usia_max", "umur_max");
+  const cSalMin = col("gaji_min", "penghasilan_min");
+  const cSalMax = col("gaji_max", "penghasilan_max");
+  const cSource = col("sumber_url", "url_resmi", "tautan_resmi");
+  const cDis = col("is_disabilitas");
+  const cStr = col("is_butuh_str");
+  const cJobdesc = col("jobdesc", "uraian_tugas", "tugas");
+  const reqIdxs = keys.map((k, i) => (/syarat|persyaratan/.test(k) && !/jumlah/.test(k)) ? i : -1).filter(i => i >= 0);
+
+  const reqPool = [];
+  const reqPoolIndex = new Map();
+  const internReq = raw => {
+    if (!raw) return -1;
+    let id = reqPoolIndex.get(raw);
+    if (id === undefined) {
+      id = reqPool.length;
+      reqPoolIndex.set(raw, id);
+      reqPool.push(parseRequirementItems(raw));
+    }
+    return id;
+  };
+
+  const byId = new Map();
+  for (let idx = 0; idx < records.length; idx++) {
+    const r = records[idx];
+    const eduVals = [];
+    for (const i of fallbackEduIdxs) if (r[i]) eduVals.push(r[i]);
+    const education = [...new Set(eduVals)].join(" | ");
+    const locVals = [];
+    for (const i of locIdxs) if (r[i]) locVals.push(r[i]);
+    const location = [...new Set(locVals)].join(" | ");
+
+    const job = (cJob >= 0 && r[cJob]) || "Jabatan belum dicantumkan";
+    const agency = (cAgency >= 0 && r[cAgency]) || "";
+    const category = (cCat >= 0 && r[cCat]) || "";
+    const quota = cQuota >= 0 ? parseNumber(r[cQuota]) : null;
+    const track = (cTrack >= 0 && r[cTrack]) || "";
+    const event = (cEvent >= 0 && r[cEvent]) || "";
+    const rawId = (cId >= 0 && r[cId]) || [agency, job, location, category, track, education].join("|");
+    const id = event ? `${event}|${rawId}` : rawId;
+
+    const entries = qualifications(education);
+    const reqRaw = reqIdxs.map(i => r[i]).filter(Boolean).join("\n");
+    const reqId = internReq(reqRaw);
+    const reqJoined = reqId >= 0 ? reqPool[reqId].join(" ").toLowerCase() : "";
+
+    const prev = byId.get(id);
+    if (prev) {
+      prev.entries = [...new Set([...prev.entries, ...entries])];
+      prev.education = prev.entries.join(" | ");
+      prev.majorCount = prev.entries.length;
+      prev.structScore = structuralScore(prev.quota, prev.majorCount);
+      continue;
+    }
+
+    const unknownLocation = !location || /belum (?:dirinci|tercantum|ditentukan)|seluruh indonesia|penempatan nasional|^pusat$|terpusat/i.test(location);
+    const salaryMin = cSalMin >= 0 ? parseNumber(r[cSalMin]) : null;
+    const salaryMax = cSalMax >= 0 ? parseNumber(r[cSalMax]) : null;
+    const ageMin = cAgeMin >= 0 ? parseNumber(r[cAgeMin]) : null;
+    const ageMax = cAgeMax >= 0 ? parseNumber(r[cAgeMax]) : null;
+    const needStr = cStr >= 0 && r[cStr] === "1";
+    const disab = (cDis >= 0 && r[cDis] === "1") || /disabilitas/i.test(category);
+    const needToefl = /\b(?:toefl|ielts|toeic|ept|eprt)\b/.test(reqJoined);
+    const needUnmarried = /belum\s+(?:pernah\s+)?menikah|tidak\s+menikah/.test(reqJoined);
+    const noColorBlind = /buta warna/.test(reqJoined);
+    const majorCount = entries.length || 1;
+
+    byId.set(id, {
+      id, index: idx, job, agency, location, education, entries, majorCount,
+      category, quota, track, unknownLocation, reqId,
+      needStr, disab, needToefl, needUnmarried, noColorBlind,
+      ageMin, ageMax, salaryMin, salaryMax,
+      jobdesc: (cJobdesc >= 0 && r[cJobdesc]) || "",
+      source: (cSource >= 0 && r[cSource]) || "",
+      teacher: /\bguru\b/i.test(job),
+      structScore: structuralScore(quota, majorCount)
+    });
+  }
+  return { total: records.length, matches: [...byId.values()], reqPool };
+}
+
+function structuralScore(quota, majorCount) {
+  const q = Math.max(1, quota || 1);
+  const m = Math.max(1, majorCount || 1);
+  // Indeks keterbukaan struktural (bukan probabilitas lolos): makin banyak kursi & makin sedikit jurusan saingan -> skor lebih tinggi (15..99)
+  const raw = Math.round(35 + Math.log2(q + 1) * 14 + (38 / (1 + (m - 1) * 0.28)));
+  return Math.max(15, Math.min(99, raw));
+}
+
+/* State & Persistence */
+let rows = [], reqPool = [], fileName = "", isDemo = false, limit = 25, viewMode = "card";
+let activeTab = "cari", incaranSubTab = "fav", statMode = "all";
+let jenjangPill = "all";
+const quickModes = new Set();
+const compared = new Set();
+let favorites = new Set();
+let checklistState = {};
+let customChecklist = {};
+try { favorites = new Set(JSON.parse(localStorage.getItem("formasi-favorit") || "[]")); } catch {}
+try { checklistState = JSON.parse(localStorage.getItem("formasi-checklist") || "{}"); } catch {}
+try { customChecklist = JSON.parse(localStorage.getItem("formasi-custom-chk") || "{}"); } catch {}
+
+function saveJson(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch {} }
+
+/* IndexedDB */
+function database() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("formasi-lokal", 2);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains("files")) db.createObjectStore("files");
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+async function savedFile(action, payload) {
+  const db = await database();
+  try {
+    return await new Promise((resolve, reject) => {
+      const tx = db.transaction("files", action === "get" ? "readonly" : "readwrite");
+      const store = tx.objectStore("files");
+      const req = action === "get" ? store.get("active") : action === "put" ? store.put(payload, "active") : store.delete("active");
+      tx.oncomplete = () => resolve(req.result);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally { db.close(); }
+}
+
+function statusMsg(message, isError = false) {
+  $("status").textContent = message;
+  $("status").classList.toggle("error", isError);
+}
+
+function formatMoney(n) {
+  if (n === null || n === undefined) return null;
+  return `Rp${Math.round(n).toLocaleString("id-ID")}`;
+}
+function formatShortMoney(n) {
+  if (n === null || n === undefined) return null;
+  if (n >= 1000000) return `Rp${(n / 1000000).toFixed(1).replace(".", ",")} Jt`;
+  return formatMoney(n);
+}
+function salaryText(row, short = false) {
+  const fn = short ? formatShortMoney : formatMoney;
+  const parts = [...new Set([row.salaryMin, row.salaryMax].filter(v => v !== null).map(fn))];
+  return parts.join(" – ") || "Belum dicantumkan";
+}
+function officialUrl(value) {
+  try { const u = new URL(value); if (u.protocol === "https:" && u.hostname.endsWith(".go.id")) return u.href; } catch {}
+  return portal;
+}
+function add(parent, tag, text, cls) {
+  const el = document.createElement(tag);
+  if (text !== undefined && text !== null) el.textContent = text;
+  if (cls) el.className = cls;
+  parent.append(el);
+  return el;
+}
+
+let qualificationCounts = [];
+let locationOptionGroups = [];
+const allDropdowns = [];
+
+function createDropdown({ containerId, placeholder, resetLabel, multi = false, getGroups, onChange }) {
+  const host = $(containerId);
+  let selected = [];
+  let isOpen = false;
+  let searchTerm = "";
+
+  const btn = add(host, "button", null, "dd-btn");
+  btn.type = "button";
+  const btnText = add(btn, "span", placeholder, "dd-btn-text placeholder");
+  add(btn, "span", "▾", "dd-caret");
+
+  const menu = add(host, "div", null, "dd-menu");
+  menu.hidden = true;
+  const head = add(menu, "div", null, "dd-head");
+  const search = add(head, "input");
+  search.placeholder = "Cari di daftar...";
+  search.setAttribute("aria-label", placeholder);
+  const resetBtn = add(head, "button", resetLabel, "sm ghost");
+  resetBtn.type = "button";
+  const list = add(menu, "div", null, "dd-list");
+
+  const updateButtonLabel = () => {
+    if (!selected.length) {
+      btnText.textContent = placeholder;
+      btnText.classList.add("placeholder");
+    } else {
+      btnText.textContent = selected.join(", ");
+      btnText.classList.remove("placeholder");
+    }
+  };
+
+  const renderList = () => {
+    list.replaceChildren();
+    const nq = norm(searchTerm);
+    const groups = getGroups() || [];
+    let rendered = 0;
+
+    for (const grp of groups) {
+      const filtered = grp.items.filter(it => !nq || norm(it.label).includes(nq));
+      if (!filtered.length) continue;
+      if (grp.title) add(list, "div", grp.title, "dd-group");
+      for (const item of filtered.slice(0, 120)) {
+        rendered++;
+        const isSel = selected.includes(item.value);
+        const opt = add(list, "button", null, isSel ? "dd-opt selected" : "dd-opt");
+        opt.type = "button";
+        const left = add(opt, "span", null, "dd-opt-left");
+        if (multi) {
+          const cb = add(left, "input");
+          cb.type = "checkbox";
+          cb.checked = isSel;
+        }
+        add(left, "span", item.label);
+        if (item.count !== undefined) add(opt, "span", item.count.toLocaleString("id-ID"), "badge");
+        opt.onclick = e => {
+          e.stopPropagation();
+          if (multi) {
+            if (isSel) selected = selected.filter(v => v !== item.value);
+            else selected = [...selected, item.value];
+            updateButtonLabel();
+            renderList();
+          } else {
+            selected = isSel ? [] : [item.value];
+            updateButtonLabel();
+            closeMenu();
+          }
+          if (onChange) onChange(selected);
+        };
+      }
+    }
+    if (!rendered) add(list, "p", rows.length ? "Tidak ada pilihan yang cocok." : "Impor CSV terlebih dahulu.", "muted");
+  };
+
+  const closeMenu = () => { isOpen = false; menu.hidden = true; };
+  const openMenu = () => {
+    for (const dd of allDropdowns) if (dd.close !== closeMenu) dd.close();
+    isOpen = true;
+    searchTerm = "";
+    search.value = "";
+    renderList();
+    menu.hidden = false;
+    search.focus();
+  };
+
+  btn.onclick = e => { e.stopPropagation(); if (isOpen) closeMenu(); else openMenu(); };
+  menu.onclick = e => e.stopPropagation();
+  search.oninput = e => { searchTerm = e.target.value; renderList(); };
+  resetBtn.onclick = e => {
+    e.stopPropagation();
+    selected = [];
+    updateButtonLabel();
+    if (multi) renderList(); else closeMenu();
+    if (onChange) onChange(selected);
+  };
+
+  const api = {
+    close: closeMenu,
+    isOpen: () => isOpen,
+    refresh: () => {
+      // Keep only values still present or valid
+      updateButtonLabel();
+      if (isOpen) renderList();
+    },
+    getValues: () => [...selected],
+    getValue: () => selected[0] || "",
+    setValues: vals => { selected = [...vals]; updateButtonLabel(); if (isOpen) renderList(); }
+  };
+  allDropdowns.push(api);
+  return api;
+}
+
+const ddEducation = createDropdown({
+  containerId: "dd-education",
+  placeholder: "Semua jurusan / ijazah",
+  resetLabel: "Semua Jurusan (Reset)",
+  multi: false,
+  getGroups: () => {
+    const items = qualificationCounts
+      .filter(([name]) => jenjangPill === "all" || matchesJenjangPill(name, jenjangPill))
+      .map(([name, count]) => ({ label: name, value: name, count }));
+    return [{ title: jenjangPill === "all" ? "Daftar Ijazah / Jurusan" : `Jurusan Jenjang ${jenjangPill.toUpperCase()}`, items }];
+  },
+  onChange: vals => {
+    if (vals.length && !ddAnEdu.getValue()) ddAnEdu.setValues(vals);
+    limit = 25;
+    renderSearch();
+  }
+});
+
+const ddRegion = createDropdown({
+  containerId: "dd-region",
+  placeholder: "Semua wilayah / lokasi",
+  resetLabel: "Semua Wilayah (Reset)",
+  multi: true,
+  getGroups: () => locationOptionGroups,
+  onChange: () => { limit = 25; renderSearch(); }
+});
+
+const ddPreferred = createDropdown({
+  containerId: "dd-preferred",
+  placeholder: "Tanpa lokasi prioritas",
+  resetLabel: "Kosongkan Prioritas",
+  multi: true,
+  getGroups: () => locationOptionGroups,
+  onChange: () => { limit = 25; renderSearch(); }
+});
+
+const ddAnEdu = createDropdown({
+  containerId: "dd-an-edu",
+  placeholder: "Semua jurusan / ijazah",
+  resetLabel: "Semua Jurusan",
+  multi: false,
+  getGroups: () => [{ title: "Pilih Ijazah / Jurusan", items: qualificationCounts.map(([name, count]) => ({ label: name, value: name, count })) }]
+});
+
+const ddAnRegion = createDropdown({
+  containerId: "dd-an-region",
+  placeholder: "Semua wilayah / bebas",
+  resetLabel: "Semua Wilayah",
+  multi: true,
+  getGroups: () => locationOptionGroups
+});
+
+function buildLocationGroups(rowList) {
+  const provItems = [];
+  for (const [provName, rx] of PROVINCE_CATALOG) {
+    let cnt = 0;
+    for (const r of rowList) if (!r.unknownLocation && rx.test(r.location)) cnt++;
+    if (cnt > 0) provItems.push({ label: provName, value: provName, count: cnt });
+  }
+  provItems.sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "id"));
+
+  const skipToken = /^(subbagian|bagian|bidang|seksi|urusan|kelompok|program studi|jurusan|fakultas|departemen|instalasi|divisi|biro|pusat|direktorat|inspektorat|sekretariat|deputi|kementerian|badan|kepolisian negara|pascasarjana)/i;
+  const unitMap = new Map();
+  for (const r of rowList) {
+    if (!r.location || r.unknownLocation) continue;
+    const seenInRow = new Set();
+    for (const rawPart of r.location.split("|").map(s => s.trim()).filter(Boolean)) {
+      if (/^\d+$/.test(rawPart)) continue;
+      const candidates = [rawPart];
+      const stripped = rawPart.replace(/^KPPG Kelas [I]+ /i, "").replace(/^Balai (?:Besar )?/i, "").trim();
+      if (stripped !== rawPart && stripped.length >= 3) candidates.push(stripped);
+      for (const cand of candidates) {
+        if (skipToken.test(cand) || cand.length < 3 || cand.length > 65) continue;
+        const key = norm(cand);
+        if (seenInRow.has(key)) continue;
+        seenInRow.add(key);
+        const cur = unitMap.get(key);
+        if (cur) cur.count++;
+        else unitMap.set(key, { label: cand, value: cand, count: 1 });
+      }
+    }
+  }
+  const unitItems = [...unitMap.values()]
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, "id"))
+    .slice(0, 600);
+
+  return [
+    { title: "Provinsi / Wilayah", items: provItems },
+    { title: "Kabupaten / Kota / Unit Lokasi (dari CSV)", items: unitItems }
+  ];
+}
+
+function installParsed(result, name, sample = false, builtIn = false) {
+  rows = result.matches;
+  reqPool = result.reqPool || [];
+  fileName = name;
+  isDemo = sample;
+  limit = 25;
+  compared.clear();
+
+  const qCounts = new Map();
+  const agencies = new Set();
+  const categories = new Set();
+  for (const r of rows) {
+    if (r.agency) agencies.add(r.agency);
+    if (r.category) categories.add(r.category);
+    for (const e of r.entries) qCounts.set(e, (qCounts.get(e) || 0) + 1);
+  }
+  qualificationCounts = [...qCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "id"));
+  locationOptionGroups = buildLocationGroups(rows);
+
+  for (const dd of allDropdowns) dd.refresh();
+
+  const fillSelect = (sel, items, allLabel) => {
+    const prev = sel.value;
+    sel.replaceChildren();
+    add(sel, "option", allLabel).value = "all";
+    for (const item of [...items].sort((a, b) => a.localeCompare(b, "id"))) add(sel, "option", item).value = item;
+    if ([...sel.options].some(o => o.value === prev)) sel.value = prev;
+  };
+  fillSelect($("agency"), agencies, `Semua instansi (${agencies.size})`);
+  fillSelect($("category"), categories, "Semua kategori");
+  fillSelect($("an-cat"), categories, "Semua kategori");
+
+  $("clear").hidden = sample || builtIn;
+  const totalQuota = rows.reduce((s, r) => s + (r.quota || 0), 0);
+  statusMsg(`${sample ? "Data contoh" : name} · ${result.total.toLocaleString("id-ID")} baris · ${rows.length.toLocaleString("id-ID")} formasi · ${totalQuota.toLocaleString("id-ID")} kursi.`);
+  updateBadges();
+  renderCurrentTab();
+}
+
+function updateBadges() {
+  $("nav-cmp-badge").textContent = compared.size;
+  $("nav-fav-badge").textContent = favorites.size;
+  $("cmp-dock").hidden = !compared.size || activeTab === "bandingkan";
+  $("cmp-dock-text").textContent = `${compared.size}/3 formasi dipilih untuk dibandingkan`;
+}
+
+function priorityMatch(row, preferredList) {
+  return preferredList.length > 0 && !row.unknownLocation && preferredList.some(p => matchesLocation(row.location, p));
+}
+
+function currentFilters() {
+  return {
+    education: norm(ddEducation.getValue()),
+    regions: ddRegion.getValues().map(norm).filter(Boolean),
+    preferred: ddPreferred.getValues().map(norm).filter(Boolean),
+    query: norm($("query").value),
+    agency: $("agency").value,
+    category: $("category").value,
+    track: $("track").value,
+    job: $("job").value,
+    minSalary: Number($("min-salary").value || 0),
+    age: Number($("age").value || 0),
+    unknown: $("unknown").checked,
+    onlyFavorites: $("favorites-only").checked,
+    jenjang: jenjangPill,
+    sortBy: $("sort-by").value
+  };
+}
+
+function filterAndSort(f) {
+  const out = rows.filter(row => {
+    if (f.education && !row.entries.some(e => matchesEducation(e, f.education))) return false;
+    if (f.jenjang !== "all" && !row.entries.some(e => matchesJenjangPill(e, f.jenjang))) return false;
+    if (row.unknownLocation ? !f.unknown : f.regions.length && !f.regions.some(q => matchesLocation(row.location, q))) return false;
+    if (f.agency !== "all" && row.agency !== f.agency) return false;
+    if (f.category !== "all" && row.category !== f.category) return false;
+    if (f.track !== "all" && !norm(row.track).startsWith(f.track)) return false;
+    if (f.job !== "all" && row.teacher !== (f.job === "guru")) return false;
+    if (f.minSalary && (row.salaryMax ?? row.salaryMin ?? 0) < f.minSalary) return false;
+    if (f.age && ((row.ageMin !== null && f.age < row.ageMin) || (row.ageMax !== null && f.age > row.ageMax))) return false;
+    if (f.onlyFavorites && !favorites.has(row.id)) return false;
+    if (quickModes.has("no-toefl") && row.needToefl) return false;
+    if (quickModes.has("no-str") && row.needStr) return false;
+    if (quickModes.has("sal-10") && (row.salaryMax ?? 0) < 10000000) return false;
+    if (quickModes.has("quota-50") && (row.quota ?? 0) < 50) return false;
+    if (quickModes.has("disab") && !row.disab) return false;
+    if (f.query && !norm(`${row.job} ${row.agency} ${row.location}`).includes(f.query)) return false;
+    return true;
+  });
+
+  out.sort((a, b) => {
+    if (f.sortBy === "structural") {
+      return b.structScore - a.structScore || (b.quota ?? -1) - (a.quota ?? -1) || a.index - b.index;
+    }
+    if (f.sortBy === "quota") {
+      return (b.quota ?? -1) - (a.quota ?? -1) || Number(a.unknownLocation) - Number(b.unknownLocation) || a.index - b.index;
+    }
+    if (f.sortBy === "salary") {
+      return (b.salaryMax ?? b.salaryMin ?? -1) - (a.salaryMax ?? a.salaryMin ?? -1) || (b.quota ?? -1) - (a.quota ?? -1);
+    }
+    if (f.sortBy === "fewest-majors") {
+      return a.majorCount - b.majorCount || (b.quota ?? -1) - (a.quota ?? -1) || a.index - b.index;
+    }
+    return Number(a.unknownLocation) - Number(b.unknownLocation)
+      || Number(priorityMatch(b, f.preferred)) - Number(priorityMatch(a, f.preferred))
+      || b.structScore - a.structScore
+      || (b.quota ?? -1) - (a.quota ?? -1)
+      || a.index - b.index;
+  });
+  return out;
+}
+
+/* Render Pills */
+function initPills() {
+  const jenjangOpts = [
+    ["all", "Semua"], ["slta", "SLTA/SMA"], ["diii", "D-III"], ["div", "D-IV"],
+    ["s1", "S-1"], ["profesi", "Profesi"], ["s2", "S-2"], ["spesialis", "Spesialis"], ["s3", "S-3"]
+  ];
+  for (const [val, label] of jenjangOpts) {
+    const b = add($("pills-jenjang"), "button", label, val === "all" ? "pill active" : "pill");
+    b.type = "button";
+    b.dataset.val = val;
+    b.onclick = () => {
+      jenjangPill = val;
+      for (const el of $("pills-jenjang").querySelectorAll(".pill")) el.classList.toggle("active", el.dataset.val === val);
+      limit = 25;
+      renderSearch();
+    };
+  }
+
+  const quickOpts = [
+    ["no-toefl", "Tanpa TOEFL"], ["no-str", "Tanpa STR"],
+    ["sal-10", "Gaji ≥ Rp 10 Jt"], ["quota-50", "Kuota ≥ 50"], ["disab", "Ramah Disabilitas"]
+  ];
+  for (const [val, label] of quickOpts) {
+    const b = add($("pills-quick"), "button", label, "pill");
+    b.type = "button";
+    b.onclick = () => {
+      if (quickModes.has(val)) quickModes.delete(val); else quickModes.add(val);
+      b.classList.toggle("active", quickModes.has(val));
+      limit = 25;
+      renderSearch();
+    };
+  }
+}
+
+function toggleFavorite(id) {
+  if (favorites.has(id)) favorites.delete(id); else favorites.add(id);
+  saveJson("formasi-favorit", [...favorites]);
+  updateBadges();
+  renderCurrentTab();
+}
+function toggleCompare(id) {
+  if (compared.has(id)) compared.delete(id);
+  else if (compared.size < 3) compared.add(id);
+  updateBadges();
+  renderCurrentTab();
+}
+
+function buildActionRow(parent, row) {
+  const actions = add(parent, "div", null, "row");
+  const favBtn = add(actions, "button", favorites.has(row.id) ? "Tersimpan ★" : "Simpan ☆", favorites.has(row.id) ? "sm primary" : "sm");
+  favBtn.type = "button";
+  favBtn.onclick = () => toggleFavorite(row.id);
+
+  const cmpBtn = add(actions, "button", compared.has(row.id) ? "Dibandingkan ✓" : "+ Bandingkan", "sm");
+  cmpBtn.type = "button";
+  cmpBtn.disabled = compared.size >= 3 && !compared.has(row.id);
+  cmpBtn.onclick = () => toggleCompare(row.id);
+
+  const detBtn = add(actions, "button", "Detail & Syarat →", "sm");
+  detBtn.type = "button";
+  detBtn.onclick = () => openDetailModal(row);
+}
+
+function renderCard(container, row, f) {
+  const cls = row.majorCount <= 3 ? "card" : row.majorCount <= 10 ? "card spec-mid" : "card spec-wide";
+  const card = add(container, "article", null, cls);
+
+  const head = add(card, "div", null, "card-head");
+  const left = add(head, "div");
+  add(left, "h3", row.job, "card-title");
+  if (row.agency) add(left, "div", row.agency, "muted");
+  add(left, "div", row.location || "Lokasi belum tercantum", null);
+
+  const right = add(head, "div", null, "row");
+  add(right, "span", row.quota === null ? "Kuota ?" : `${row.quota} kursi`, "tag green");
+  add(right, "span", `Indeks ${row.structScore}/99`, "tag blue");
+
+  const metrics = add(card, "div", null, "metrics");
+  const m1 = add(metrics, "div", null, "metric");
+  add(m1, "small", "Estimasi Gaji");
+  add(m1, "b", salaryText(row, true));
+
+  const m2 = add(metrics, "div", null, "metric");
+  add(m2, "small", "Saingan Jurusan");
+  add(m2, "b", `${row.majorCount} jurusan`);
+
+  const m3 = add(metrics, "div", null, "metric");
+  add(m3, "small", "Batas Usia & Jalur");
+  add(m3, "b", `${row.ageMin ?? "?"}–${row.ageMax ?? "?"} thn · ${row.track || "-"}`);
+
+  const m4 = add(metrics, "div", null, "metric");
+  add(m4, "small", "Data Pelamar BKN");
+  add(m4, "b", "Tidak tersedia di CSV");
+
+  const tags = add(card, "div", null, "tags");
+  if (row.category) add(tags, "span", row.category, "tag");
+  if (row.unknownLocation) add(tags, "span", "Cek penempatan", "tag amber");
+  if (f && priorityMatch(row, f.preferred)) add(tags, "span", "Lokasi prioritas", "tag green");
+  add(tags, "span", row.needStr ? "Wajib STR" : "Tanpa STR", row.needStr ? "tag amber" : "tag green");
+  add(tags, "span", row.needToefl ? "Syarat TOEFL/Inggris" : "Tanpa TOEFL", row.needToefl ? "tag amber" : "tag green");
+  if (row.disab) add(tags, "span", "Ramah Disabilitas", "tag blue");
+
+  const preview = row.entries.slice(0, 4).join(" · ") + (row.entries.length > 4 ? ` (+${row.entries.length - 4} lainnya)` : "");
+  add(card, "div", `Kualifikasi: ${preview || "-"}`, "qual-preview");
+
+  buildActionRow(card, row);
+}
+
+let lastFiltered = [];
+function renderSearch() {
+  const f = currentFilters();
+  lastFiltered = filterAndSort(f);
+  const totalQuota = lastFiltered.reduce((s, r) => s + (r.quota || 0), 0);
+  $("count").textContent = `${lastFiltered.length.toLocaleString("id-ID")} formasi`;
+  $("count-sub").textContent = rows.length ? `(${totalQuota.toLocaleString("id-ID")} total kursi)` : "";
+  $("more").hidden = lastFiltered.length <= limit;
+
+  const resEl = $("results");
+  const tblEl = $("table-container");
+  resEl.replaceChildren();
+  tblEl.replaceChildren();
+
+  if (!lastFiltered.length) {
+    resEl.hidden = false; tblEl.hidden = true;
+    add(resEl, "div", rows.length ? "Tidak ada formasi yang cocok dengan filter ini." : "Impor file CSV atau klik Coba Data Contoh untuk mulai.", "panel muted");
+    return;
+  }
+
+  const slice = lastFiltered.slice(0, limit);
+  if (viewMode === "card") {
+    resEl.hidden = false; tblEl.hidden = true;
+    for (const row of slice) renderCard(resEl, row, f);
+  } else {
+    resEl.hidden = true; tblEl.hidden = false;
+    const table = add(tblEl, "table");
+    const thead = add(table, "thead");
+    const hr = add(thead, "tr");
+    for (const h of ["No", "Jabatan & Instansi", "Lokasi", "Kategori", "Kuota", "Jurusan", "Gaji", "Syarat", "Aksi"]) add(hr, "th", h);
+    const tbody = add(table, "tbody");
+    slice.forEach((row, i) => {
+      const tr = add(tbody, "tr");
+      add(tr, "td", String(i + 1));
+      const tdJob = add(tr, "td");
+      add(tdJob, "strong", row.job);
+      add(tdJob, "div", row.agency, "muted");
+      add(tr, "td", row.location || "-");
+      add(tr, "td", row.category || "-");
+      add(tr, "td", row.quota === null ? "?" : `${row.quota}`);
+      add(tr, "td", `${row.majorCount} jur.`);
+      add(tr, "td", salaryText(row, true));
+      add(tr, "td", [row.needStr ? "STR" : "", row.needToefl ? "TOEFL" : ""].filter(Boolean).join(", ") || "Umum");
+      const tdAct = add(tr, "td");
+      buildActionRow(tdAct, row);
+    });
+  }
+}
+
+/* Detail Modal */
+function openDetailModal(row) {
+  $("detail-title").textContent = row.job;
+  const body = $("detail-body");
+  body.replaceChildren();
+
+  add(body, "p", row.agency || "Instansi tidak tercantum", "muted");
+  add(body, "p", `Lokasi penempatan: ${row.location || "Perlu verifikasi"}`);
+
+  const tags = add(body, "div", null, "tags");
+  add(tags, "span", row.track || "CASN", "tag");
+  if (row.category) add(tags, "span", row.category, "tag");
+  add(tags, "span", `Indeks keterbukaan ${row.structScore}/99`, "tag blue");
+  add(tags, "span", row.needStr ? "Wajib STR" : "Tanpa STR", row.needStr ? "tag amber" : "tag green");
+  add(tags, "span", row.needToefl ? "Butuh TOEFL/Inggris" : "Tanpa TOEFL", row.needToefl ? "tag amber" : "tag green");
+
+  const metrics = add(body, "div", null, "metrics");
+  const addM = (lbl, val) => { const d = add(metrics, "div", null, "metric"); add(d, "small", lbl); add(d, "b", val); };
+  addM("Kuota", row.quota === null ? "Belum diketahui" : `${row.quota} kursi`);
+  addM("Saingan Jurusan", `${row.majorCount} prodi/ijazah`);
+  addM("Rentang Gaji", salaryText(row, false));
+  addM("Batas Usia", `${row.ageMin ?? "?"} – ${row.ageMax ?? "?"} tahun`);
+
+  add(body, "p", "Catatan persaingan: Data jumlah pelamar per formasi tidak tersedia di CSV, sehingga peluang lolos tidak dihitung dan kuota bukan jaminan lolos.", "muted");
+
+  if (row.jobdesc) {
+    add(body, "h3", "Uraian Tugas");
+    add(body, "p", row.jobdesc);
+  }
+
+  add(body, "h3", `Jurusan yang Diterima (${row.entries.length})`);
+  add(body, "p", row.entries.join(" | "), "muted");
+
+  add(body, "h3", "Persyaratan Dokumen & Ketentuan");
+  const reqs = row.reqId >= 0 ? (reqPool[row.reqId] || []) : [];
+  if (reqs.length) {
+    const ul = add(body, "ul", null, "req-list");
+    for (const item of reqs) add(ul, "li", item);
+  } else {
+    add(body, "p", "Cek syarat rinci pada pengumuman resmi instansi.", "muted");
+  }
+
+  const foot = $("detail-foot");
+  foot.replaceChildren();
+  const favBtn = add(foot, "button", favorites.has(row.id) ? "Hapus dari Incaran" : "Simpan & Buat Checklist", "primary");
+  favBtn.type = "button";
+  favBtn.onclick = () => { toggleFavorite(row.id); openDetailModal(row); };
+
+  const cmpBtn = add(foot, "button", compared.has(row.id) ? "Keluarkan Bandingkan" : "+ Bandingkan");
+  cmpBtn.type = "button";
+  cmpBtn.disabled = compared.size >= 3 && !compared.has(row.id);
+  cmpBtn.onclick = () => { toggleCompare(row.id); openDetailModal(row); };
+
+  if (!isDemo) {
+    const a = add(foot, "a", "Buka SSCASN ↗", "button");
+    a.href = officialUrl(row.source);
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+  }
+  $("detail-modal").hidden = false;
+}
+
+/* Comparison Tab */
+function renderComparisonTab() {
+  const items = rows.filter(r => compared.has(r.id));
+  const sumEl = $("comparison-summary");
+  const bodyEl = $("comparison-body");
+  sumEl.replaceChildren();
+  bodyEl.replaceChildren();
+
+  if (!items.length) {
+    sumEl.hidden = true;
+    add(bodyEl, "p", "Belum ada formasi yang dipilih untuk dibandingkan. Klik '+ Bandingkan' pada hasil pencarian (maksimal 3 formasi).", "muted");
+    return;
+  }
+
+  sumEl.hidden = false;
+  add(sumEl, "h3", "Ringkasan Perbandingan");
+  const maxSal = Math.max(...items.map(r => r.salaryMax ?? r.salaryMin ?? 0));
+  const maxQuota = Math.max(...items.map(r => r.quota ?? 0));
+  const minMajors = Math.min(...items.map(r => r.majorCount));
+  const bullets = add(sumEl, "ul", null, "req-list");
+  if (maxSal > 0) add(bullets, "li", `Gaji maksimum tertinggi: ${formatMoney(maxSal)} (${items.find(r => (r.salaryMax ?? r.salaryMin ?? 0) === maxSal)?.job})`);
+  if (maxQuota > 0) add(bullets, "li", `Kuota terbanyak: ${maxQuota} kursi (${items.find(r => (r.quota ?? 0) === maxQuota)?.job})`);
+  add(bullets, "li", `Jurusan saingan paling sedikit: ${minMajors} jurusan (${items.find(r => r.majorCount === minMajors)?.job})`);
+  for (const r of items) {
+    const warns = [];
+    if (r.unknownLocation) warns.push("penempatan belum dirinci/nasional");
+    if (r.needStr) warns.push("wajib STR");
+    if (r.needToefl) warns.push("syarat TOEFL/Inggris");
+    if (r.needUnmarried) warns.push("syarat belum menikah");
+    if (warns.length) add(bullets, "li", `Perhatian (${r.job}): ${warns.join(", ")}.`);
+  }
+
+  const diffOnly = $("diff-only").checked;
+  const wrap = add(bodyEl, "div", null, "table-wrap");
+  const table = add(wrap, "table", null, "cmp-table");
+  const thead = add(table, "thead");
+  const hr = add(thead, "tr");
+  add(hr, "th", "Aspek");
+  for (const r of items) {
+    const th = add(hr, "th");
+    add(th, "div", r.job);
+    const rem = add(th, "button", "Keluarkan", "sm ghost");
+    rem.type = "button";
+    rem.onclick = () => toggleCompare(r.id);
+  }
+
+  const specs = [
+    ["Instansi", r => r.agency || "-"],
+    ["Lokasi", r => r.location || "Cek penempatan"],
+    ["Kategori / Jalur", r => `${r.category || "-"} (${r.track || "-"})`],
+    ["Kuota", r => r.quota === null ? "?" : `${r.quota} kursi`],
+    ["Saingan Jurusan", r => `${r.majorCount} jurusan`],
+    ["Indeks Keterbukaan", r => `${r.structScore}/99`],
+    ["Rentang Gaji", r => salaryText(r, false)],
+    ["Batas Usia", r => `${r.ageMin ?? "?"}–${r.ageMax ?? "?"} thn`],
+    ["Wajib STR", r => r.needStr ? "Ya" : "Tidak"],
+    ["Syarat TOEFL", r => r.needToefl ? "Terdeteksi" : "Tidak terdeteksi"],
+    ["Persyaratan", r => `${(reqPool[r.reqId] || []).length} poin dokumen`]
+  ];
+
+  const tbody = add(table, "tbody");
+  for (const [label, fn] of specs) {
+    const vals = items.map(fn);
+    const allSame = vals.every(v => v === vals[0]);
+    if (diffOnly && allSame) continue;
+    const tr = add(tbody, "tr", null, !allSame ? "diff-row" : "");
+    add(tr, "th", label);
+    for (const v of vals) add(tr, "td", v);
+  }
+}
+
+/* Personal Analysis Tab */
+function runPersonalAnalysis() {
+  const out = $("analysis-output");
+  out.replaceChildren();
+  if (!rows.length) {
+    add(out, "div", "Impor data CSV terlebih dahulu untuk menjalankan analisis.", "panel muted");
+    return;
+  }
+
+  const edu = norm(ddAnEdu.getValue());
+  const age = Number($("an-age").value || 0);
+  const reg = ddAnRegion.getValues().map(norm).filter(Boolean);
+  const cat = $("an-cat").value;
+  const minSal = Number($("an-sal").value || 0);
+  const focus = $("an-focus").value;
+  const hasToefl = $("an-has-toefl").checked;
+  const hasStr = $("an-has-str").checked;
+  const married = $("an-married").checked;
+  const colorBlind = $("an-colorblind").checked;
+
+  const passed = [];
+  for (const r of rows) {
+    if (edu && !r.entries.some(e => matchesEducation(e, edu))) continue;
+    if (age && ((r.ageMin !== null && age < r.ageMin) || (r.ageMax !== null && age > r.ageMax))) continue;
+    if (cat !== "all" && r.category !== cat) continue;
+    if (minSal && (r.salaryMax ?? r.salaryMin ?? 0) < minSal) continue;
+    if (!hasToefl && r.needToefl) continue;
+    if (!hasStr && r.needStr) continue;
+    if (married && r.needUnmarried) continue;
+    if (colorBlind && r.noColorBlind) continue;
+
+    const locScore = reg.length ? (priorityMatch(r, reg) ? 100 : r.unknownLocation ? 35 : 0) : (r.unknownLocation ? 50 : 90);
+    const salScore = Math.min(100, Math.round(((r.salaryMax ?? r.salaryMin ?? 0) / 15000000) * 100));
+    const openScore = r.structScore;
+
+    let totalScore;
+    if (focus === "salary-loc") totalScore = Math.round(locScore * 0.45 + salScore * 0.4 + openScore * 0.15);
+    else if (focus === "open-spec") totalScore = Math.round(openScore * 0.6 + locScore * 0.25 + salScore * 0.15);
+    else totalScore = Math.round(locScore * 0.35 + salScore * 0.3 + openScore * 0.35);
+
+    passed.push({ row: r, totalScore, locScore, salScore, openScore });
+  }
+
+  passed.sort((a, b) => b.totalScore - a.totalScore || (b.row.quota ?? -1) - (a.row.quota ?? -1));
+
+  const summary = add(out, "div", null, "panel");
+  add(summary, "h3", `Hasil Saring Anti-TMS: ${passed.length.toLocaleString("id-ID")} dari ${rows.length.toLocaleString("id-ID")} formasi memenuhi syarat Anda`);
+  add(summary, "p", "Menampilkan rekomendasi terbaik secara terbuka dan gratis. Nilai kecocokan dihitung dari kecocokan wilayah, gaji, kejelasan penempatan, kuota, dan sedikitnya saingan jurusan (bukan prediksi kelulusan).", "muted");
+
+  for (const item of passed.slice(0, 30)) {
+    const r = item.row;
+    const card = add(out, "article", null, "card");
+    const head = add(card, "div", null, "card-head");
+    const left = add(head, "div");
+    add(left, "h3", r.job, "card-title");
+    add(left, "div", `${r.agency} · ${r.location}`, "muted");
+    add(head, "span", `${item.totalScore}% Cocok`, "tag green");
+
+    const tags = add(card, "div", null, "tags");
+    add(tags, "span", `${r.quota ?? "?"} kursi`, "tag");
+    add(tags, "span", salaryText(r, true), "tag blue");
+    add(tags, "span", `${r.majorCount} jurusan`, "tag");
+    add(tags, "span", `Lokasi ${item.locScore}%`, "tag");
+    add(tags, "span", `Gaji ${item.salScore}%`, "tag");
+    add(tags, "span", `Keterbukaan ${item.openScore}%`, "tag");
+
+    buildActionRow(card, r);
+  }
+}
+
+/* Incaran & Checklist Tab */
+const generalChecklistItems = [
+  "KTP asli (scan berwarna)",
+  "Pas foto terbaru berlatar belakang merah",
+  "Ijazah asli sesuai kualifikasi formasi",
+  "Transkrip nilai asli + bukti akreditasi BAN-PT/PDDikti/LAM saat lulus",
+  "Surat lamaran & pernyataan bermeterai tempel / e-meterai Rp 10.000"
+];
+
+function renderIncaranTab() {
+  const favDiv = $("incaran-fav-list");
+  const chkDiv = $("incaran-chk-panel");
+  favDiv.replaceChildren();
+  chkDiv.replaceChildren();
+
+  favDiv.hidden = incaranSubTab !== "fav";
+  chkDiv.hidden = incaranSubTab !== "chk";
+  $("subtab-fav").className = incaranSubTab === "fav" ? "sm primary" : "sm";
+  $("subtab-chk").className = incaranSubTab === "chk" ? "sm primary" : "sm";
+
+  const favRows = rows.filter(r => favorites.has(r.id));
+  if (incaranSubTab === "fav") {
+    if (!favRows.length) add(favDiv, "div", "Belum ada formasi incaran tersimpan.", "panel muted");
+    else for (const r of favRows) renderCard(favDiv, r, currentFilters());
+    return;
+  }
+
+  const renderChecklistBox = (key, title, items) => {
+    const box = add(chkDiv, "div", null, "panel");
+    const custom = customChecklist[key] || [];
+    const allItems = [...items, ...custom];
+    const checkedMap = checklistState[key] || {};
+    const doneCount = allItems.filter((_, idx) => checkedMap[idx]).length;
+    const pct = allItems.length ? Math.round((doneCount / allItems.length) * 100) : 0;
+
+    const head = add(box, "div", null, "between");
+    add(head, "h3", title);
+    add(head, "span", `${doneCount}/${allItems.length} (${pct}%)`, "tag green");
+
+    const bar = add(box, "div", null, "progress-bar");
+    const fill = add(bar, "div", null, "progress-fill");
+    fill.style.width = `${pct}%`;
+
+    const list = add(box, "div");
+    allItems.forEach((txt, idx) => {
+      const row = add(list, "label", null, checkedMap[idx] ? "chk-item done" : "chk-item");
+      const cb = add(row, "input");
+      cb.type = "checkbox";
+      cb.checked = Boolean(checkedMap[idx]);
+      cb.onchange = () => {
+        if (!checklistState[key]) checklistState[key] = {};
+        checklistState[key][idx] = cb.checked;
+        saveJson("formasi-checklist", checklistState);
+        renderIncaranTab();
+      };
+      add(row, "span", txt);
+    });
+
+    const addRow = add(box, "div", null, "row");
+    addRow.style.marginTop = "10px";
+    const inp = add(addRow, "input");
+    inp.placeholder = "Tambah item berkas khusus...";
+    inp.style.flex = "1";
+    const btn = add(addRow, "button", "+ Tambah", "sm");
+    btn.type = "button";
+    btn.onclick = () => {
+      const v = inp.value.trim();
+      if (!v) return;
+      if (!customChecklist[key]) customChecklist[key] = [];
+      customChecklist[key].push(v);
+      saveJson("formasi-custom-chk", customChecklist);
+      renderIncaranTab();
+    };
+  };
+
+  renderChecklistBox("umum", "Berkas Umum SSCASN", generalChecklistItems);
+  for (const r of favRows) {
+    const reqs = r.reqId >= 0 ? (reqPool[r.reqId] || []) : [];
+    renderChecklistBox(r.id, `${r.job} — ${r.agency}`, reqs.length ? reqs : ["Cek syarat khusus di pengumuman instansi"]);
+  }
+}
+
+/* Statistik Tab */
+function renderStatsTab() {
+  const out = $("stats-content");
+  out.replaceChildren();
+  $("stat-all").className = statMode === "all" ? "sm primary" : "sm";
+  $("stat-edu").className = statMode === "edu" ? "sm primary" : "sm";
+
+  if (!rows.length) {
+    add(out, "div", "Impor data CSV terlebih dahulu untuk melihat statistik.", "panel muted");
+    return;
+  }
+
+  const edu = norm(ddEducation.getValue());
+  const subset = statMode === "edu" && edu ? rows.filter(r => r.entries.some(e => matchesEducation(e, edu))) : rows;
+  const totalQuota = subset.reduce((s, r) => s + (r.quota || 0), 0);
+  const agencies = new Map();
+  const cats = new Map();
+  const majors = new Map();
+  let salSum = 0, salN = 0;
+
+  for (const r of subset) {
+    if (r.agency) agencies.set(r.agency, (agencies.get(r.agency) || 0) + (r.quota || 1));
+    if (r.category) cats.set(r.category, (cats.get(r.category) || 0) + 1);
+    for (const e of r.entries) majors.set(e, (majors.get(e) || 0) + 1);
+    const s = r.salaryMax ?? r.salaryMin;
+    if (s !== null) { salSum += s; salN++; }
+  }
+
+  const kpis = add(out, "div", null, "stat-grid");
+  const addKpi = (lbl, val) => { const k = add(kpis, "div", null, "kpi"); add(k, "small", lbl); add(k, "strong", val); };
+  addKpi("Jumlah Formasi", subset.length.toLocaleString("id-ID"));
+  addKpi("Total Kuota", totalQuota.toLocaleString("id-ID"));
+  addKpi("Instansi", agencies.size.toLocaleString("id-ID"));
+  addKpi("Jurusan Tercantum", majors.size.toLocaleString("id-ID"));
+  addKpi("Rata Gaji Maks", salN ? formatShortMoney(salSum / salN) : "-");
+
+  const renderBars = (title, entries) => {
+    const p = add(out, "div", null, "panel");
+    add(p, "h3", title);
+    const maxVal = entries[0]?.[1] || 1;
+    for (const [label, val] of entries) {
+      const row = add(p, "div", null, "bar-row");
+      const top = add(row, "div", null, "between");
+      add(top, "span", label);
+      add(top, "strong", val.toLocaleString("id-ID"));
+      const trk = add(row, "div", null, "bar-track");
+      const fl = add(trk, "div", null, "bar-fill");
+      fl.style.width = `${Math.max(4, Math.round((val / maxVal) * 100))}%`;
+    }
+  };
+
+  renderBars("Top 10 Instansi (berdasarkan total kursi)", [...agencies.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10));
+  renderBars("Top 10 Jurusan (berdasarkan jumlah formasi)", [...majors.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10));
+  renderBars("Sebaran Kategori Formasi", [...cats.entries()].sort((a, b) => b[1] - a[1]));
+}
+
+/* Tab & Modal Wiring */
+function switchTab(tab) {
+  activeTab = tab;
+  for (const b of document.querySelectorAll(".nav-btn")) b.classList.toggle("active", b.dataset.tab === tab);
+  for (const id of ["cari", "bandingkan", "analisis", "incaran", "statistik"]) $(`tab-${id}`).hidden = id !== tab;
+  updateBadges();
+  renderCurrentTab();
+}
+
+function renderCurrentTab() {
+  if (activeTab === "cari") renderSearch();
+  else if (activeTab === "bandingkan") renderComparisonTab();
+  else if (activeTab === "incaran") renderIncaranTab();
+  else if (activeTab === "statistik") renderStatsTab();
+}
+
+window.formasiHandleBack = () => {
+  const detail = $("detail-modal");
+  if (!detail.hidden) {
+    detail.hidden = true;
+    return true;
+  }
+  const openDropdown = allDropdowns.find(dropdown => dropdown.isOpen());
+  if (openDropdown) {
+    openDropdown.close();
+    return true;
+  }
+  if (activeTab !== "cari") {
+    switchTab("cari");
+    return true;
+  }
+  return false;
+};
+
+for (const b of document.querySelectorAll(".nav-btn")) b.onclick = () => switchTab(b.dataset.tab);
+$("dock-open").onclick = () => switchTab("bandingkan");
+$("dock-clear").onclick = () => { compared.clear(); updateBadges(); renderCurrentTab(); };
+
+$("toggle-advanced").onclick = () => { $("advanced-filters").hidden = !$("advanced-filters").hidden; };
+$("view-card").onclick = () => { viewMode = "card"; $("view-card").classList.add("primary"); $("view-table").classList.remove("primary"); renderSearch(); };
+$("view-table").onclick = () => { viewMode = "table"; $("view-table").classList.add("primary"); $("view-card").classList.remove("primary"); renderSearch(); };
+$("more").onclick = () => { limit += 25; renderSearch(); };
+$("reset-comparison").onclick = () => { compared.clear(); updateBadges(); renderComparisonTab(); };
+$("diff-only").onchange = () => renderComparisonTab();
+$("run-analysis").onclick = () => runPersonalAnalysis();
+$("subtab-fav").onclick = () => { incaranSubTab = "fav"; renderIncaranTab(); };
+$("subtab-chk").onclick = () => { incaranSubTab = "chk"; renderIncaranTab(); };
+$("stat-all").onclick = () => { statMode = "all"; renderStatsTab(); };
+$("stat-edu").onclick = () => { statMode = "edu"; renderStatsTab(); };
+$("close-detail").onclick = () => { $("detail-modal").hidden = true; };
+if (document.addEventListener) {
+  document.addEventListener("click", () => { for (const dd of allDropdowns) dd.close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { $("detail-modal").hidden = true; for (const dd of allDropdowns) dd.close(); } });
+}
+
+$("reset-filters").onclick = () => {
+  ddEducation.setValues([]);
+  ddRegion.setValues([]);
+  ddPreferred.setValues([]);
+  for (const id of ["query", "age"]) $(id).value = "";
+  for (const id of ["agency", "category", "track", "job"]) $(id).value = "all";
+  $("min-salary").value = "0";
+  $("unknown").checked = true;
+  $("favorites-only").checked = false;
+  jenjangPill = "all";
+  quickModes.clear();
+  for (const el of $("pills-jenjang").querySelectorAll(".pill")) el.classList.toggle("active", el.dataset.val === "all");
+  for (const el of $("pills-quick").querySelectorAll(".pill")) el.classList.remove("active");
+  limit = 25;
+  renderSearch();
+};
+
+$("export-filtered").onclick = () => {
+  if (!lastFiltered.length) return;
+  const esc = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = ["instansi,nama_jabatan,lokasi_formasi,kategori,jalur,jumlah,saingan_jurusan,gaji_min,gaji_max,nama_pendidikan"];
+  for (const r of lastFiltered) {
+    lines.push([r.agency, r.job, r.location, r.category, r.track, r.quota ?? "", r.majorCount, r.salaryMin ?? "", r.salaryMax ?? "", r.education].map(esc).join(","));
+  }
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "formasi_terfilter.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+};
+
+/* Theme */
+const applyTheme = dark => {
+  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  $("theme-btn").textContent = dark ? "Tema Terang" : "Tema Gelap";
+};
+let isDark = localStorage.getItem("formasi-theme") === "dark";
+applyTheme(isDark);
+$("theme-btn").onclick = () => { isDark = !isDark; localStorage.setItem("formasi-theme", isDark ? "dark" : "light"); applyTheme(isDark); };
+
+/* Input listeners */
+for (const id of ["query", "agency", "category", "track", "job", "min-salary", "age", "unknown", "favorites-only", "sort-by"]) {
+  $(id).oninput = () => { limit = 25; renderSearch(); };
+}
+
+/* File Import & Storage */
+let operation = 0, storageQueue = Promise.resolve();
+function updateStorage(action, payload) {
+  const res = storageQueue.then(() => savedFile(action, payload));
+  storageQueue = res.catch(() => {});
+  return res;
+}
+
+function unpackBuiltInData(bundle) {
+  const { total, agencies, tracks, cats, edus, jobdescs, reqPool: rPool, rows: rawRows } = bundle;
+  const matches = new Array(rawRows.length);
+  for (let i = 0; i < rawRows.length; i++) {
+    const t = rawRows[i];
+    const entries = t[4].map(idx => edus[idx]);
+    const flags = t[10];
+    const majorCount = entries.length || 1;
+    const quota = t[6];
+    matches[i] = {
+      id: t[0],
+      index: i,
+      job: t[1],
+      agency: t[2] >= 0 ? agencies[t[2]] : "",
+      location: t[3],
+      entries,
+      education: entries.join(" | "),
+      majorCount,
+      category: t[5] >= 0 ? cats[t[5]] : "",
+      quota,
+      track: t[7] >= 0 ? tracks[t[7]] : "",
+      unknownLocation: Boolean(t[8]),
+      reqId: t[9],
+      needStr: Boolean(flags & 1),
+      disab: Boolean(flags & 2),
+      needToefl: Boolean(flags & 4),
+      needUnmarried: Boolean(flags & 8),
+      noColorBlind: Boolean(flags & 16),
+      teacher: Boolean(flags & 32),
+      ageMin: t[11],
+      ageMax: t[12],
+      salaryMin: t[13],
+      salaryMax: t[14],
+      jobdesc: t[15] >= 0 ? jobdescs[t[15]] : "",
+      source: t[16] || "",
+      structScore: structuralScore(quota, majorCount)
+    };
+  }
+  return { total, matches, reqPool: rPool };
+}
+
+function loadBuiltInIfPresent() {
+  if (typeof window !== "undefined" && window.__FORMASI_DATA__) {
+    installParsed(unpackBuiltInData(window.__FORMASI_DATA__), window.__FORMASI_DATA__.name || "CPNS 2026 (Bawaan)", false, true);
+    return true;
+  }
+  return false;
+}
+
+$("csv").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const version = ++operation;
+  statusMsg(`Membaca ${file.name}...`);
+  try {
+    const csv = await file.text();
+    if (version !== operation) return;
+    const parsed = loadRows(csv);
+    installParsed(parsed, file.name, false, false);
+    try {
+      await updateStorage("put", { name: file.name, total: parsed.total, matches: parsed.matches, reqPool: parsed.reqPool });
+    } catch {
+      if (version === operation) statusMsg(`${file.name} berhasil dimuat, namun penyimpanan lokal gagal.`, true);
+    }
+  } catch (err) {
+    if (version === operation) statusMsg(err.message || "Gagal membaca CSV.", true);
+  } finally {
+    event.target.value = "";
+  }
+};
+
+$("clear").onclick = async () => {
+  const version = ++operation;
+  try {
+    await updateStorage("delete");
+    if (version !== operation) return;
+    if (!loadBuiltInIfPresent()) {
+      rows = []; reqPool = []; fileName = ""; compared.clear();
+      $("clear").hidden = true;
+      statusMsg("Data tambahan dihapus.");
+      updateBadges();
+      renderCurrentTab();
+    }
+  } catch {
+    if (version === operation) statusMsg("Data lokal belum bisa dihapus.", true);
+  }
+};
+
+initPills();
+if (loadBuiltInIfPresent()) {
+  performance.mark("formasi-built-in-ready");
+  performance.measure("formasi-startup", "formasi-bundle-start", "formasi-built-in-ready");
+} else {
+  statusMsg("Siap digunakan. Silakan pilih file CSV jika data bawaan tidak tersedia.");
+  renderCurrentTab();
+}
+savedFile("get").then(saved => {
+  if (saved && operation === 0 && Array.isArray(saved.matches)) {
+    installParsed({ total: saved.total || saved.matches.length, matches: saved.matches, reqPool: saved.reqPool || [] }, saved.name || "CSV Tersimpan", false, false);
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>
